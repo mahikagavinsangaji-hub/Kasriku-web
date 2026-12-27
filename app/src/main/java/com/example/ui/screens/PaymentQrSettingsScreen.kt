@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,6 +105,7 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
     var qrisFeeText by remember { mutableStateOf(if (config.qrisFeeValue > 0L) config.qrisFeeValue.toString() else "") }
     var qrisInstructions by remember { mutableStateOf(config.qrisInstructions) }
     var showAddBankDialog by remember { mutableStateOf(false) }
+    var showQrisZoomDialog by remember { mutableStateOf(false) }
 
     val qrisBitmap = remember(config.qrisImagePath) {
         val path = config.qrisImagePath
@@ -436,11 +438,14 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
                     )
                 }
 
+                val canZoomQris = qrisBitmap != null || config.qrisImageUrl.startsWith("https://", ignoreCase = true)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
-                        .background(SlateBackground, RoundedCornerShape(12.dp)),
+                        .background(SlateBackground, RoundedCornerShape(12.dp))
+                        .clickable(enabled = canZoomQris) { showQrisZoomDialog = true }
+                        .testTag("payment_qris_preview_box"),
                     contentAlignment = Alignment.Center
                 ) {
                     if (qrisBitmap != null) {
@@ -747,6 +752,20 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
             dismissButton = {
                 TextButton(onClick = { showAddBankDialog = false }) { Text("Batal") }
             }
+        )
+    }
+
+    if (showQrisZoomDialog && (qrisBitmap != null || config.qrisImageUrl.startsWith("https://", ignoreCase = true))) {
+        val feeLabel = if (config.qrisFeeValue > 0L) {
+            if (config.qrisFeeType == "PERCENT") "${config.qrisFeeValue}%" else com.example.util.Formatters.rupiah(config.qrisFeeValue)
+        } else ""
+        QrisZoomDialog(
+            label = config.qrisLabel,
+            instructions = config.qrisInstructions,
+            feeLabel = feeLabel,
+            qrisBitmap = qrisBitmap,
+            remoteQrisUrl = if (config.qrisImageUrl.startsWith("https://", ignoreCase = true)) config.qrisImageUrl else "",
+            onDismiss = { showQrisZoomDialog = false }
         )
     }
 }

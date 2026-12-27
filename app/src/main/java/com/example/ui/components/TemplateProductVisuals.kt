@@ -1,113 +1,7 @@
 package com.example.ui.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.AcUnit
-import androidx.compose.material.icons.rounded.Air
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.BakeryDining
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.BatteryStd
-import androidx.compose.material.icons.rounded.Bed
-import androidx.compose.material.icons.rounded.Blender
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.Cable
-import androidx.compose.material.icons.rounded.Cake
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.Carpenter
-import androidx.compose.material.icons.rounded.Checkroom
-import androidx.compose.material.icons.rounded.CleaningServices
-import androidx.compose.material.icons.rounded.Coffee
-import androidx.compose.material.icons.rounded.ColorLens
-import androidx.compose.material.icons.rounded.ContentCut
-import androidx.compose.material.icons.rounded.CreditCard
-import androidx.compose.material.icons.rounded.DeliveryDining
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Devices
-import androidx.compose.material.icons.rounded.Diamond
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.DryCleaning
-import androidx.compose.material.icons.rounded.Earbuds
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Egg
-import androidx.compose.material.icons.rounded.ElectricBolt
-import androidx.compose.material.icons.rounded.ElectricalServices
-import androidx.compose.material.icons.rounded.EmojiFoodBeverage
-import androidx.compose.material.icons.rounded.Face
-import androidx.compose.material.icons.rounded.Fastfood
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FormatPaint
-import androidx.compose.material.icons.rounded.GasMeter
-import androidx.compose.material.icons.rounded.Hardware
-import androidx.compose.material.icons.rounded.HeadsetMic
-import androidx.compose.material.icons.rounded.HealthAndSafety
-import androidx.compose.material.icons.rounded.Icecream
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.Iron
-import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.Kitchen
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.LocalCafe
-import androidx.compose.material.icons.rounded.LocalCarWash
-import androidx.compose.material.icons.rounded.LocalDrink
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.LocalGasStation
-import androidx.compose.material.icons.rounded.LocalLaundryService
-import androidx.compose.material.icons.rounded.LocalPharmacy
-import androidx.compose.material.icons.rounded.LocalShipping
-import androidx.compose.material.icons.rounded.LunchDining
-import androidx.compose.material.icons.rounded.MedicalServices
-import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.MonitorHeart
-import androidx.compose.material.icons.rounded.Mouse
-import androidx.compose.material.icons.rounded.OilBarrel
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Pets
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Plumbing
-import androidx.compose.material.icons.rounded.Power
-import androidx.compose.material.icons.rounded.Print
-import androidx.compose.material.icons.rounded.PropaneTank
-import androidx.compose.material.icons.rounded.RamenDining
-import androidx.compose.material.icons.rounded.RiceBowl
-import androidx.compose.material.icons.rounded.Router
-import androidx.compose.material.icons.rounded.Sanitizer
-import androidx.compose.material.icons.rounded.Scanner
-import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.SetMeal
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.ShoppingBag
-import androidx.compose.material.icons.rounded.SimCard
-import androidx.compose.material.icons.rounded.Soap
-import androidx.compose.material.icons.rounded.SoupKitchen
-import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material.icons.rounded.SportsHandball
-import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.Thermostat
-import androidx.compose.material.icons.rounded.TireRepair
-import androidx.compose.material.icons.rounded.TwoWheeler
-import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.Videocam
-import androidx.compose.material.icons.rounded.Watch
-import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material.icons.rounded.Work
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.R
 import com.example.domain.model.BusinessTemplates
 import com.example.domain.model.TemplateProductItem
@@ -123,15 +17,11 @@ fun extractTemplateCode(raw: String): String = raw.trim().removePrefix(TEMPLATE_
 data class TemplateProductVisual(
     val code: String,
     val templateId: String,
-    val icon: ImageVector,
-    val bgTop: Color,
-    val bgBottom: Color,
+    @DrawableRes val productDrawable: Int,
     val accent: Color,
     val badgeText: String = "",
     @DrawableRes val categoryDrawable: Int
 )
-
-private data class Palette(val top: Long, val bottom: Long, val accent: Long)
 
 object TemplateProductVisuals {
     private val templateItemsByCode: Map<String, Pair<String, TemplateProductItem>> by lazy {
@@ -174,17 +64,15 @@ object TemplateProductVisuals {
         val n = name.lowercase()
         val c = category.lowercase()
 
-        val icon = pickIcon(templateId, n, c)
-        val palette = pickPalette(templateId, n, c)
+        val productDrawable = pickPhotoRes(templateId, n, c)
+        val accent = Color(pickAccentHex(templateId))
         val badge = extractBadge(code, name)
 
         return TemplateProductVisual(
             code = code,
             templateId = templateId,
-            icon = icon,
-            bgTop = Color(palette.top),
-            bgBottom = Color(palette.bottom),
-            accent = Color(palette.accent),
+            productDrawable = productDrawable,
+            accent = accent,
             badgeText = badge,
             categoryDrawable = categoryDrawableRes(templateId)
         )
@@ -212,219 +100,249 @@ object TemplateProductVisuals {
         else -> "warung"
     }
 
-    private fun pickIcon(templateId: String, n: String, c: String): ImageVector = when {
-        // Warung & Groceries
-        "telur" in n -> Icons.Rounded.Egg
-        "gas lpg" in n -> Icons.Rounded.PropaneTank
-        "galon" in n -> Icons.Rounded.WaterDrop
-        "air mineral" in n -> Icons.Rounded.WaterDrop
-        "beras" in n -> Icons.Rounded.RiceBowl
-        "minyak goreng" in n || "margarin" in n || "santan" in n -> Icons.Rounded.WaterDrop
-        "gula" in n || "garam" in n || "tepung" in n || "penyedap" in n -> Icons.Rounded.Inventory2
-        "kecap" in n || "saus" in n -> Icons.Rounded.LocalDrink
-        "bawang" in n -> Icons.Rounded.Spa
-        "sarden" in n -> Icons.Rounded.SetMeal
-        "mie " in n -> Icons.Rounded.RamenDining
-        "deterjen" in n || "pewangi" in n || "pembersih lantai" in n || "cuci piring" in n -> Icons.Rounded.CleaningServices
-        "sabun" in n || "shampo" in n || "pasta gigi" in n || "sikat gigi" in n || "deodorant" in n -> Icons.Rounded.Soap
-        "obat nyamuk" in n -> Icons.Rounded.Security
-        "tisu" in n || "popok" in n || "pembalut" in n || "kantong sampah" in n -> Icons.Rounded.Layers
+    @DrawableRes
+    private fun pickPhotoRes(templateId: String, n: String, c: String): Int = when {
+        // --- WARUNG & SEMBAKO ---
+        "beras" in n -> R.drawable.img_p_beras
+        "minyak goreng" in n -> R.drawable.img_p_minyak_goreng
+        "margarin" in n -> R.drawable.img_p_minyak_goreng
+        "gula merah" in n || "gula aren" in n -> R.drawable.img_p_gula_pasir
+        "gula" in n -> R.drawable.img_p_gula_pasir
+        "telur" in n && templateId == "warung" -> R.drawable.img_p_telur
+        "tepung" in n -> R.drawable.img_p_tepung
+        "garam" in n || "penyedap" in n -> R.drawable.img_p_garam
+        "kecap" in n -> R.drawable.img_p_kecap
+        "saus" in n || "sambal" in n -> R.drawable.img_p_saus_sambal
+        "santan" in n -> R.drawable.img_p_susu_uht
+        "sarden" in n -> R.drawable.img_p_rendang
+        "mie instan" in n -> R.drawable.img_p_mie_instan
+        "kopi sachet" in n -> R.drawable.img_p_americano
+        "kopi susu gula aren sachet" in n -> R.drawable.img_p_kopi_susu
+        "teh celup" in n -> R.drawable.img_p_es_teh
+        "galon" in n -> R.drawable.img_p_galon
+        "air mineral" in n -> R.drawable.img_p_air_mineral
+        "gas lpg" in n -> R.drawable.img_p_gas_lpg
+        "bawang merah" in n -> R.drawable.img_p_bawang_merah
+        "bawang putih" in n -> R.drawable.img_p_bawang_putih
+        "susu kental manis" in n -> R.drawable.img_p_susu_uht
+        "obat nyamuk" in n -> R.drawable.img_p_pembersih_lantai
 
-        // Restaurant & Food
-        "soto" in n || "rawon" in n || "bakso" in n || "sop " in n -> Icons.Rounded.SoupKitchen
-        "mie ayam" in n || "mie goreng" in n -> Icons.Rounded.RamenDining
-        "nasi" in n || "rendang" in n || "bebek" in n || "ikan nila" in n || "pecel" in n -> Icons.Rounded.RiceBowl
-        "sate" in n || "gado" in n || "capcay" in n || "kangkung" in n -> Icons.Rounded.SetMeal
-        "tempe" in n || "bakwan" in n || "kerupuk" in n || "sambal" in n -> Icons.Rounded.LunchDining
-        "es campur" in n || "es teler" in n -> Icons.Rounded.Icecream
-        "jus " in n || "jeruk" in n || "yogurt" in n -> Icons.Rounded.LocalDrink
+        // --- RUMAH MAKAN & RESTO ---
+        "ayam bakar" in n -> R.drawable.img_p_ayam_bakar
+        "ayam geprek" in n -> R.drawable.img_p_ayam_geprek
+        "ayam kremes" in n || "bebek goreng" in n -> R.drawable.img_p_ayam_geprek
+        "pecel lele" in n || "ikan nila" in n -> R.drawable.img_p_pecel_lele
+        "soto betawi" in n -> R.drawable.img_p_soto_ayam
+        "soto " in n -> R.drawable.img_p_soto_ayam
+        "rawon" in n -> R.drawable.img_p_rawon
+        "sop iga" in n -> R.drawable.img_p_bakso
+        "bakso" in n -> R.drawable.img_p_bakso
+        "mie ayam" in n -> R.drawable.img_p_mie_ayam
+        "nasi goreng" in n -> R.drawable.img_p_nasi_goreng
+        "mie goreng" in n -> R.drawable.img_p_mie_goreng
+        "nasi putih" in n -> R.drawable.img_p_beras
+        "sate " in n -> R.drawable.img_p_sate_ayam
+        "rendang" in n -> R.drawable.img_p_rendang
+        "tempe" in n || "tahu" in n || "bakwan" in n || "mendoan" in n -> R.drawable.img_p_tempe_tahu
+        "telur dadar" in n || "ceplok" in n -> R.drawable.img_p_telur
+        "kerupuk" in n -> R.drawable.img_p_keripik
+        "gado-gado" in n || "capcay" in n || "kangkung" in n -> R.drawable.img_p_mie_goreng
+        "es teh" in n -> R.drawable.img_p_es_teh
+        "es jeruk" in n -> R.drawable.img_p_es_jeruk
+        "jus alpukat" in n -> R.drawable.img_p_jus_alpukat
+        "es campur" in n || "es teler" in n -> R.drawable.img_p_es_campur
 
-        // Drinks / Coffee / Boba / Tea
-        "matcha" in n || "teh " in n || "thai tea" in n || "lemon tea" in n || "lychee" in n || "peach" in n -> Icons.Rounded.EmojiFoodBeverage
-        "boba" in n -> Icons.Rounded.LocalDrink
-        "espresso" in n || "americano" in n || "v60" in n || "kopi" in n || "latte" in n || "cappuccino" in n || "macchiato" in n -> Icons.Rounded.Coffee
-        "frappe" in n || "smoothie" in n || "cokelat" in n || "mojito" in n || "mango yakult" in n || "susu" in n -> Icons.Rounded.LocalCafe
-        "roti bakar" in n || "kentang goreng" in n -> Icons.Rounded.Fastfood
-        "topping" in c || "cheese cream" in n || "jelly" in n -> Icons.Rounded.AutoAwesome
+        // --- KEDAI KOPI & BOBA ---
+        "caramel macchiato" in n || "butterscotch" in n -> R.drawable.img_p_caramel_macchiato
+        "kopi susu" in n -> R.drawable.img_p_kopi_susu
+        "americano" in n || "espresso" in n || "v60" in n -> R.drawable.img_p_americano
+        "caffe latte" in n || "cappuccino" in n || "vanilla latte" in n || "hazelnut" in n || "kopi latte" in n -> R.drawable.img_p_caffe_latte
+        "matcha" in n || "green thai" in n -> R.drawable.img_p_matcha_latte
+        "taro" in n -> R.drawable.img_p_taro_latte
+        "red velvet" in n || "strawberry" in n || "yogurt drink" in n -> R.drawable.img_p_red_velvet_latte
+        "cokelat klasik" in n || "frappe" in n -> R.drawable.img_p_cokelat_es
+        "boba" in n || "jelly" in n -> R.drawable.img_p_boba_milk
+        "thai tea" in n -> R.drawable.img_p_thai_tea
+        "lemon tea" in n -> R.drawable.img_p_lemon_tea
+        "lychee" in n || "peach" in n -> R.drawable.img_p_lychee_tea
+        "mango" in n -> R.drawable.img_p_mango_yakult
+        "mojito" in n || "isotonik" in n -> R.drawable.img_p_mojito
+        "cheese cream" in n -> R.drawable.img_p_caffe_latte
+        "kentang goreng" in n -> R.drawable.img_p_kentang_goreng
+        "roti bakar" in n -> R.drawable.img_p_roti_bakar
 
-        // Bakery & Cakes
-        "tart" in n || "ulang tahun" in n || "red velvet slice" in n || "tiramisu" in n || "cheesecake" in n -> Icons.Rounded.Cake
-        "lilin" in n || "topper" in n -> Icons.Rounded.LocalFireDepartment
-        "croissant" in n || "donat" in n || "bomboloni" in n || "roti" in n || "bolu" in n || "brownies" in n ||
-            "choux" in n || "pain au" in n || "cromboloni" in n || "cinnamon" in n || "risoles" in n ||
-            "pastel" in n || "lemper" in n || "nastar" in n -> Icons.Rounded.BakeryDining
-        "pudding" in n -> Icons.Rounded.Icecream
+        // --- BAKERY & KUE ---
+        "roti tawar" in n -> R.drawable.img_p_roti_tawar
+        "roti sisir" in n || "roti sobek" in n || "roti abon" in n || "roti sosis" in n || "roti krim" in n -> R.drawable.img_p_roti_sisir
+        "croissant" in n || "pain au" in n || "cromboloni" in n -> R.drawable.img_p_croissant
+        "bomboloni" in n -> R.drawable.img_p_bomboloni
+        "donat" in n -> R.drawable.img_p_donat_gula
+        "brownies" in n -> R.drawable.img_p_brownies
+        "bolu" in n -> R.drawable.img_p_bolu_gulung
+        "cheesecake" in n -> R.drawable.img_p_cheesecake
+        "tart" in n || "lilin" in n || "topper" in n -> R.drawable.img_p_kue_tart
+        "risoles" in n -> R.drawable.img_p_risoles
+        "pastel" in n -> R.drawable.img_p_pastel
+        "lemper" in n -> R.drawable.img_p_lemper
+        "choux" in n || "soes" in n -> R.drawable.img_p_choux_soes
+        "cinnamon" in n -> R.drawable.img_p_cinnamon_roll
+        "tiramisu" in n || "pudding" in n -> R.drawable.img_p_tiramisu
+        "nastar" in n -> R.drawable.img_p_nastar
 
-        // Minimarket / Frozen / Snacks
-        "es krim" in n -> Icons.Rounded.Icecream
-        "nugget" in n || "sosis" in n || "beku" in c -> Icons.Rounded.AcUnit
-        "biskuit" in n || "keripik" in n || "kacang" in n || "wafer" in n || "permen" in n -> Icons.Rounded.Fastfood
-        "baterai" in n -> Icons.Rounded.BatteryStd
+        // --- MINIMARKET, HOME CARE & SNACKS ---
+        "susu uht" in n -> R.drawable.img_p_susu_uht
+        "biskuit" in n -> R.drawable.img_p_biskuit
+        "keripik" in n || "kacang atom" in n -> R.drawable.img_p_keripik
+        "wafer" in n || "cokelat kacang" in n || "permen" in n -> R.drawable.img_p_cokelat_batang
+        "es krim" in n -> R.drawable.img_p_es_krim
+        "teh melati" in n -> R.drawable.img_p_es_teh
+        "nugget" in n -> R.drawable.img_p_nugget
+        "sosis" in n -> R.drawable.img_p_sosis
+        "deterjen" in n -> R.drawable.img_p_deterjen
+        "cuci piring" in n -> R.drawable.img_p_cuci_piring
+        "pewangi" in n || "parfum laundry" in n -> R.drawable.img_p_pewangi
+        "sabun mandi" in n -> R.drawable.img_p_sabun_batang
+        "shampo" in n && templateId != "petshop" -> R.drawable.img_p_shampo
+        "pasta gigi" in n || "sikat gigi" in n -> R.drawable.img_p_pasta_gigi
+        "deodorant" in n -> R.drawable.img_p_facial_wash
+        "tisu" in n || "pembalut" in n -> R.drawable.img_p_tisu
+        "popok" in n -> R.drawable.img_p_popok_bayi
+        "baterai" in n -> R.drawable.img_p_baterai_aa
+        "pembersih lantai" in n -> R.drawable.img_p_pembersih_lantai
+        "kantong sampah" in n -> R.drawable.img_p_kantong_sampah
 
-        // Laundry
-        "bedcover" in n || "sprei" in n || "bantal" in n || "boneka" in n || "gorden" in n -> Icons.Rounded.Bed
-        "karpet" in n || "keset" in n -> Icons.Rounded.Layers
-        "jas " in n || "gaun" in n || "gamis" in n || "kemeja" in n || "jaket" in n -> Icons.Rounded.DryCleaning
-        "sepatu" in n || "unyellowing" in n -> Icons.Rounded.SportsHandball
-        "tas " in n && templateId == "laundry" -> Icons.Rounded.Work
-        "setrika" in n -> Icons.Rounded.Iron
-        "helm" in n -> Icons.Rounded.TwoWheeler
-        "antar jemput" in n -> Icons.Rounded.LocalShipping
-        "parfum" in n || "noda" in n -> Icons.Rounded.AutoFixHigh
-        templateId == "laundry" -> Icons.Rounded.LocalLaundryService
+        // --- LAUNDRY ---
+        "setrika" in n && templateId == "laundry" -> R.drawable.img_p_setrika
+        "sepatu" in n || "unyellowing" in n -> R.drawable.img_p_sepatu_cuci
+        "bedcover" in n || "sprei" in n || "bantal" in n || "gorden" in n || "boneka" in n -> R.drawable.img_p_bedcover
+        "karpet" in n || "keset" in n -> R.drawable.img_p_karpet
+        "tas ransel" in n -> R.drawable.img_p_tas_ransel
+        "helm" in n -> R.drawable.img_p_helm
+        "stroller" in n || "antar jemput" in n -> R.drawable.img_p_laundry_lipat
+        templateId == "laundry" -> R.drawable.img_p_laundry_lipat
 
-        // Konter & Gadget
-        "kartu perdana" in n || "microsd" in n || "kartu memori" in n -> Icons.Rounded.SimCard
-        "kuota" in n || "wifi" in n -> Icons.Rounded.Wifi
-        "pulsa" in n -> Icons.Rounded.PhoneAndroid
-        "token listrik" in n || "pln" in n -> Icons.Rounded.Bolt
-        "pdam" in n || "bpjs" in n || "tagihan" in n -> Icons.Rounded.CreditCard
-        "e-wallet" in n || "top up" in n -> Icons.Rounded.AccountBalanceWallet
-        "kabel" in n -> Icons.Rounded.Cable
-        "adapter" in n || "charger" in n -> Icons.Rounded.Power
-        "powerbank" in n -> Icons.Rounded.BatteryChargingFull
-        "earbuds" in n || "tws" in n -> Icons.Rounded.Earbuds
-        "earphone" in n || "headset" in n -> Icons.Rounded.HeadsetMic
-        "tempered" in n || "softcase" in n || "pelindung" in n -> Icons.Rounded.Security
-        "smartwatch" in n -> Icons.Rounded.Watch
-        "holder" in n -> Icons.Rounded.PhoneAndroid
+        // --- KONTER & GADGET ---
+        "powerbank" in n -> R.drawable.img_p_powerbank
+        "adapter" in n || "charger" in n -> R.drawable.img_p_charger_usb
+        "tws" in n || "earbuds" in n -> R.drawable.img_p_tws_earbuds
+        "earphone" in n || "headset" in n -> R.drawable.img_p_earphone
+        "softcase" in n || "tempered" in n || "pelindung" in n -> R.drawable.img_p_case_hp
+        "smartwatch" in n -> R.drawable.img_p_smartwatch
+        "microsd" in n || "kartu memori" in n || "kartu perdana" in n -> R.drawable.img_p_microsd
+        "wifi" in n -> R.drawable.img_p_wifi_router
+        "kabel data" in n || "pulsa" in n || "kuota" in n || "token" in n || "pdam" in n || "e-wallet" in n || "holder" in n || "lcd" in n -> R.drawable.img_p_kabel_hp
 
-        // Apotek & Kesehatan
-        "termometer" in n -> Icons.Rounded.Thermostat
-        "tensimeter" in n || "cek tensi" in n -> Icons.Rounded.MonitorHeart
-        "plester" in n || "kasa" in n || "alkohol" in n || "povidone" in n || "koyo" in n -> Icons.Rounded.MedicalServices
-        "sanitizer" in n -> Icons.Rounded.Sanitizer
-        "masker medis" in n -> Icons.Rounded.HealthAndSafety
-        "tetes mata" in n || "minyak" in n && templateId == "apotik" || "madu" in n || "sirup" in n -> Icons.Rounded.WaterDrop
-        "tes kehamilan" in n -> Icons.Rounded.Science
-        "vitamin" in n || "herbal" in c -> Icons.Rounded.HealthAndSafety
-        templateId == "apotik" -> Icons.Rounded.LocalPharmacy
+        // --- APOTEK & KESEHATAN ---
+        "termometer" in n -> R.drawable.img_p_termometer
+        "tensimeter" in n || "cek tensi" in n -> R.drawable.img_p_tensimeter
+        "plester" in n || "kasa" in n || "koyo" in n || "tes kehamilan" in n -> R.drawable.img_p_plester_p3k
+        "alkohol" in n || "povidone" in n || "sanitizer" in n -> R.drawable.img_p_alkohol_antiseptik
+        "masker medis" in n -> R.drawable.img_p_masker_medis
+        "minyak kayu putih" in n || "telon" in n || "minyak angin" in n || "tetes mata" in n -> R.drawable.img_p_minyak_kayu_putih
+        "sirup" in n || "madu" in n -> R.drawable.img_p_sirup_obat
+        "vitamin" in n || "multivitamin" in n -> R.drawable.img_p_vitamin_botol
+        "balsem" in n || "salep" in n -> R.drawable.img_p_moisturizer
+        templateId == "apotik" -> R.drawable.img_p_obat_strip
 
-        // Fashion
-        "hijab" in n || "pashmina" in n || "bergo" in n || "ciput" in n || "mukena" in n -> Icons.Rounded.Style
-        "tote bag" in n || "selempang" in n -> Icons.Rounded.ShoppingBag
-        "ikat pinggang" in n || "topi" in n || "bros" in n || "kaos kaki" in n -> Icons.Rounded.Diamond
-        "sandal" in n -> Icons.Rounded.SportsHandball
-        templateId == "fashion" -> Icons.Rounded.Checkroom
+        // --- FASHION ---
+        "kaos polo" in n -> R.drawable.img_p_kaos_polo
+        "kaos " in n && "kaki" !in n -> R.drawable.img_p_kaos_polos
+        "kemeja" in n -> R.drawable.img_p_kemeja_flanel
+        "celana" in n || "rok " in n -> R.drawable.img_p_celana_jeans
+        "hijab" in n || "pashmina" in n || "ciput" in n || "bros" in n -> R.drawable.img_p_hijab
+        "gamis" in n || "tunik" in n || "blouse" in n || "koko" in n || "mukena" in n -> R.drawable.img_p_gamis_tunik
+        "hoodie" in n || "cardigan" in n || "jaket" in n || "blazer" in n -> R.drawable.img_p_jaket_hoodie
+        "tote bag" in n || "selempang" in n -> R.drawable.img_p_tote_bag
+        "ikat pinggang" in n -> R.drawable.img_p_ikat_pinggang
+        "sandal" in n || "kaos kaki" in n || "topi" in n -> R.drawable.img_p_sandal
+        templateId == "fashion" -> R.drawable.img_p_kaos_polos
 
-        // Skincare & Salon
-        "serum" in n || "toner" in n || "micellar" in n || "setting spray" in n || "hair mist" in n -> Icons.Rounded.WaterDrop
-        "lip cream" in n || "blush" in n || "pensil alis" in n || "mascara" in n -> Icons.Rounded.AutoFixHigh
-        "cushion" in n || "bedak" in n || "sponge" in n || "blender" in n && templateId == "skincare_kosmetik" -> Icons.Rounded.Palette
-        "sunscreen" in n -> Icons.Rounded.LightMode
-        "creambath" in n || "hair spa" in n || "potong & cuci" in n || "pedicure" in n || "manicure" in n || "eyelash" in n -> Icons.Rounded.ContentCut
-        "facial" in n && "salon" in c -> Icons.Rounded.Face
-        templateId == "skincare_kosmetik" -> Icons.Rounded.Spa
+        // --- SKINCARE & KOSMETIK ---
+        "lip cream" in n || "pensil alis" in n || "mascara" in n || "blush" in n -> R.drawable.img_p_lip_cream
+        "cushion" in n || "bedak" in n || "beauty blender" in n -> R.drawable.img_p_cushion
+        "serum" in n || "toner" in n || "hair mist" in n || "setting spray" in n -> R.drawable.img_p_serum_botol
+        "moisturizer" in n || "balm" in n || "clay mask" in n || "scrub" in n -> R.drawable.img_p_moisturizer
+        "creambath" in n || "hair spa" in n || "potong & cuci" in n -> R.drawable.img_p_cukur_rambut
+        "manicure" in n || "pedicure" in n || "eyelash" in n || "facial wajah" in n -> R.drawable.img_p_moisturizer
+        templateId == "skincare_kosmetik" -> R.drawable.img_p_facial_wash
 
-        // Pet Shop
-        "makanan" in n || "snack" in n && templateId == "petshop" || "susu formula" in n -> Icons.Rounded.Pets
-        "kalung" in n || "harness" in n || "mainan" in n || "garukan" in n -> Icons.Rounded.AutoAwesome
-        "gunting kuku" in n || "sisir" in n || "grooming" in n || "penitipan" in n -> Icons.Rounded.ContentCut
-        "pasir" in n || "litter" in n -> Icons.Rounded.CleaningServices
-        templateId == "petshop" -> Icons.Rounded.Pets
+        // --- PET SHOP ---
+        "pasir" in n || "litter" in n -> R.drawable.img_p_pasir_kucing
+        "shampo" in n && templateId == "petshop" -> R.drawable.img_p_shampo
+        "grooming" in n || "gunting kuku" in n || "sisir" in n -> R.drawable.img_p_cukur_rambut
+        "vitamin" in n || "obat" in n -> R.drawable.img_p_vitamin_botol
+        "tas pet" in n -> R.drawable.img_p_tas_ransel
+        templateId == "petshop" -> R.drawable.img_p_makanan_kucing
 
-        // Bengkel Otomotif
-        "oli" in n || "minyak rem" in n || "coolant" in n || "semprot" in n || "spray" in n -> Icons.Rounded.OilBarrel
-        "ban " in n || "pentil" in n || "tambal ban" in n -> Icons.Rounded.TireRepair
-        "aki " in n -> Icons.Rounded.BatteryChargingFull
-        "lampu" in n && templateId == "bengkel_otomotif" -> Icons.Rounded.Lightbulb
-        "busi" in n -> Icons.Rounded.ElectricBolt
-        "kampas" in n || "v-belt" in n || "roller" in n || "gir " in n || "bearing" in n || "seal" in n || "filter" in n -> Icons.Rounded.Settings
-        "servis" in n || "ecu" in n -> Icons.Rounded.Build
-        templateId == "bengkel_otomotif" -> Icons.Rounded.TwoWheeler
+        // --- BENGKEL OTOMOTIF ---
+        "oli" in n || "minyak rem" in n || "coolant" in n || "pembersih karburator" in n -> R.drawable.img_p_oli_motor
+        "busi" in n -> R.drawable.img_p_busi
+        "ban " in n || "pentil" in n || "cairan anti bocor" in n -> R.drawable.img_p_ban_motor
+        "lampu" in n && templateId == "bengkel_otomotif" -> R.drawable.img_p_lampu_led
+        "aki " in n -> R.drawable.img_p_powerbank
+        "servis" in n -> R.drawable.img_p_palu_obeng
+        templateId == "bengkel_otomotif" -> R.drawable.img_p_kampas_rem
 
-        // Material Bangunan
-        "cat " in n || "thinner" in n -> Icons.Rounded.FormatPaint
-        "kuas" in n || "rol cat" in n -> Icons.Rounded.Brush
-        "amplas" in n -> Icons.Rounded.Layers
-        "pipa" in n || "kran" in n || "keni" in n || "seal tape" in n || "lem pipa" in n -> Icons.Rounded.Plumbing
-        "lampu" in n -> Icons.Rounded.Lightbulb
-        "stop kontak" in n || "saklar" in n -> Icons.Rounded.Power
-        "kabel" in n -> Icons.Rounded.ElectricalServices
-        "isolasi" in n -> Icons.Rounded.GasMeter
-        "meteran" in n -> Icons.Rounded.Straighten
-        "gergaji" in n -> Icons.Rounded.Carpenter
-        "palu" in n || "obeng" in n || "paku" in n || "sekrup" in n || "kunci pintu" in n -> Icons.Rounded.Hardware
-        templateId == "material_bangunan" -> Icons.Rounded.Inventory2
+        // --- MATERIAL BANGUNAN ---
+        "semen" in n -> R.drawable.img_p_semen
+        "cat " in n || "thinner" in n || "kuas" in n || "rol cat" in n || "amplas" in n -> R.drawable.img_p_cat_kuas
+        "pipa" in n || "keni" in n || "seal tape" in n || "lem pipa" in n -> R.drawable.img_p_pipa_pvc
+        "kran" in n -> R.drawable.img_p_kran_air
+        "lampu" in n && templateId == "material_bangunan" -> R.drawable.img_p_lampu_led
+        "stop kontak" in n || "saklar" in n || "kabel" in n || "isolasi" in n -> R.drawable.img_p_stop_kontak
+        templateId == "material_bangunan" -> R.drawable.img_p_palu_obeng
 
-        // ATK & Fotokopi
-        "buku" in n -> Icons.Rounded.MenuBook
-        "kertas" in n || "amplop" in n || "sticky" in n -> Icons.Rounded.Description
-        "map" in n || "ordner" in n -> Icons.Rounded.Folder
-        "kalkulator" in n -> Icons.Rounded.Calculate
-        "tinta" in n -> Icons.Rounded.WaterDrop
-        "gunting" in n || "cutter" in n -> Icons.Rounded.ContentCut
-        "penggaris" in n -> Icons.Rounded.Straighten
-        "crayon" in n || "stabilo" in n || "spidol" in n -> Icons.Rounded.ColorLens
-        "stapler" in n || "staples" in n || "binder clip" in n -> Icons.Rounded.Inventory2
-        templateId == "atk_fotokopi" -> Icons.Rounded.Edit
+        // --- ATK & FOTOKOPI ---
+        "kertas" in n || "amplop" in n || "sticky" in n || "map" in n || "ordner" in n -> R.drawable.img_p_kertas_hvs
+        "tinta printer" in n -> R.drawable.img_p_printer
+        templateId == "atk_fotokopi" -> R.drawable.img_p_buku_pulpen
 
-        // Elektronik & PC
-        "mouse" in n -> Icons.Rounded.Mouse
-        "keyboard" in n -> Icons.Rounded.Keyboard
-        "flashdisk" in n || "ssd" in n || "usb hub" in n -> Icons.Rounded.Usb
-        "hdmi" in n || "kabel lan" in n -> Icons.Rounded.Cable
-        "wifi" in n -> Icons.Rounded.Router
-        "webcam" in n -> Icons.Rounded.Videocam
-        "speaker" in n -> Icons.Rounded.Speaker
-        "ring light" in n -> Icons.Rounded.CameraAlt
-        "mic " in n -> Icons.Rounded.Mic
-        "tripod" in n -> Icons.Rounded.PhotoCamera
-        "kipas" in n || "cooling pad" in n -> Icons.Rounded.Air
-        "rice cooker" in n || "toaster" in n || "teko" in n -> Icons.Rounded.Kitchen
-        "blender" in n -> Icons.Rounded.Blender
-        "setrika" in n -> Icons.Rounded.Iron
-        "lampu" in n -> Icons.Rounded.Lightbulb
-        "hair dryer" in n -> Icons.Rounded.Air
-        templateId == "elektronik_aksesoris" -> Icons.Rounded.Devices
+        // --- ELEKTRONIK & PC ---
+        "mouse" in n -> R.drawable.img_p_mouse_pc
+        "keyboard" in n -> R.drawable.img_p_keyboard_pc
+        "flashdisk" in n || "usb hub" in n || "ssd" in n -> R.drawable.img_p_flashdisk
+        "hdmi" in n || "kabel lan" in n -> R.drawable.img_p_kabel_hdmi
+        "stop kontak" in n -> R.drawable.img_p_stop_kontak
+        "speaker" in n -> R.drawable.img_p_speaker_bt
+        "headset" in n || "mic " in n -> R.drawable.img_p_earphone
+        "rice cooker" in n || "toaster" in n || "teko" in n -> R.drawable.img_p_rice_cooker
+        "blender" in n -> R.drawable.img_p_blender
+        "setrika" in n -> R.drawable.img_p_setrika
+        "wifi" in n -> R.drawable.img_p_wifi_router
+        "lampu" in n -> R.drawable.img_p_lampu_led
+        "baterai" in n -> R.drawable.img_p_baterai_aa
+        templateId == "elektronik_aksesoris" -> R.drawable.img_p_mouse_pc
 
-        // Jasa Umum, Cetak & Barbershop
-        "print" in n || "fotokopi" in n || "undangan" in n || "kartu nama" in n || "stiker" in n -> Icons.Rounded.Print
-        "scan" in n -> Icons.Rounded.Scanner
-        "foto" in n -> Icons.Rounded.Image
-        "spanduk" in n || "banner" in n -> Icons.Rounded.Layers
-        "desain" in n -> Icons.Rounded.Palette
-        "jilid" in n || "laminating" in n || "pengetikan" in n -> Icons.Rounded.Description
-        "potong rambut" in n || "cukur" in n || "semir" in n || "creambath" in n || "pomade" in n -> Icons.Rounded.ContentCut
-        "cuci motor" in n || "cuci mobil" in n || "wax" in n || "fogging" in n -> Icons.Rounded.LocalCarWash
-        "install ulang" in n || "laptop" in n -> Icons.Rounded.Memory
-        templateId == "jasa_umum" -> Icons.Rounded.Build
+        // --- JASA UMUM, CETAK & BARBERSHOP ---
+        "print" in n || "fotokopi" in n || "scan" in n || "foto" in n || "spanduk" in n ||
+            "desain" in n || "undangan" in n || "kartu nama" in n || "stiker" in n -> R.drawable.img_p_printer
+        "jilid" in n || "laminating" in n || "pengetikan" in n -> R.drawable.img_p_kertas_hvs
+        "potong rambut" in n || "cukur" in n || "semir" in n || "creambath" in n || "pomade" in n -> R.drawable.img_p_cukur_rambut
+        "cuci motor" in n || "cuci mobil" in n || "wax" in n || "fogging" in n -> R.drawable.img_p_helm
+        "laptop" in n || "servis elektronik" in n -> R.drawable.img_p_keyboard_pc
+        templateId == "jasa_umum" -> R.drawable.img_p_palu_obeng
 
-        else -> Icons.Rounded.Inventory2
+        else -> categoryDrawableRes(templateId)
     }
 
-    private fun pickPalette(templateId: String, n: String, c: String): Palette = when {
-        // Distinctive beverage & food colors first!
-        "matcha" in n || "green thai" in n || "kangkung" in n -> Palette(0xFFE5F6E3, 0xFFC5E8C0, 0xFF2D7A3E)
-        "taro" in n || "lavender" in n -> Palette(0xFFF1E8FA, 0xFFDFCCF2, 0xFF6B3FA0)
-        "red velvet" in n || "stroberi" in n || "strawberry" in n || "sambal" in n || "tomat" in n -> Palette(0xFFFCE6E8, 0xFFF5C6CC, 0xFFC0394B)
-        "cokelat" in n || "brown sugar" in n || "kopi" in n || "espresso" in n || "americano" in n || "latte" in n || "cappuccino" in n ->
-            Palette(0xFFF4E8DC, 0xFFE3CCB5, 0xFF6D4325)
-        "thai tea" in n || "jeruk" in n || "mango" in n || "madu" in n || "karamel" in n || "caramel" in n || "peach" in n ->
-            Palette(0xFFFFEED9, 0xFFF9D5AA, 0xFFC96A1B)
-        "lemon" in n || "telur" in n || "pisang" in n || "margarin" in n -> Palette(0xFFFFF8D9, 0xFFF7E7A4, 0xFFB08400)
-        "air mineral" in n || "es krim" in n || "beku" in c || "susu uht full" in n -> Palette(0xFFE3F2FD, 0xFFBBDEFB, 0xFF1565C0)
-        "gas lpg" in n -> Palette(0xFFE2F5E9, 0xFFBDE6CB, 0xFF1E7E45)
-        "lychee" in n || "pink" in n || "lip cream" in n || "blush" in n || "makeup" in c -> Palette(0xFFFCE4EC, 0xFFF4C2D3, 0xFFAD2E5E)
-
-        // Template-consistent editorial pastel palettes
-        templateId == "warung" -> Palette(0xFFFFF3E0, 0xFFF7DFBE, 0xFFB86214)
-        templateId == "rumah_makan" -> Palette(0xFFFFECE2, 0xFFF8CFB9, 0xFFC2491F)
-        templateId == "minuman" -> Palette(0xFFF5E9DC, 0xFFE5CEB6, 0xFF7A4B27)
-        templateId == "bakery_kue" -> Palette(0xFFFFF4E6, 0xFFF8DCC0, 0xFFB26A27)
-        templateId == "minimarket" -> Palette(0xFFE3F2FD, 0xFFC7E2FA, 0xFF1565C0)
-        templateId == "laundry" -> Palette(0xFFE0F7FA, 0xFFBCEAF0, 0xFF00798C)
-        templateId == "konter" -> Palette(0xFFE8EAF6, 0xFFCBD1EE, 0xFF3949AB)
-        templateId == "apotik" -> Palette(0xFFE3F6EE, 0xFFC0E9D8, 0xFF1B7F56)
-        templateId == "fashion" -> Palette(0xFFF5EFE8, 0xFFE5D7C8, 0xFF6B5344)
-        templateId == "skincare_kosmetik" -> Palette(0xFFFDEAF0, 0xFFF6CEDC, 0xFFB0436E)
-        templateId == "petshop" -> Palette(0xFFFFF5D9, 0xFFF7E4AD, 0xFFAA7314)
-        templateId == "bengkel_otomotif" -> Palette(0xFFECEFF1, 0xFFD4DCE0, 0xFF37474F)
-        templateId == "material_bangunan" -> Palette(0xFFEFECE6, 0xFFDAD3C6, 0xFF6D583F)
-        templateId == "atk_fotokopi" -> Palette(0xFFE6F0FA, 0xFFC8DDF5, 0xFF1E5AA8)
-        templateId == "elektronik_aksesoris" -> Palette(0xFFE8EEF5, 0xFFCCD9E8, 0xFF2B4C7E)
-        templateId == "jasa_umum" -> Palette(0xFFEDEAF6, 0xFFD6CFF0, 0xFF53409E)
-        else -> Palette(0xFFEFF3F8, 0xFFDCE4EE, 0xFF335075)
+    private fun pickAccentHex(templateId: String): Long = when (templateId) {
+        "warung" -> 0xFFB86214
+        "rumah_makan" -> 0xFFC2491F
+        "minuman" -> 0xFF7A4B27
+        "bakery_kue" -> 0xFFB26A27
+        "minimarket" -> 0xFF1565C0
+        "laundry" -> 0xFF00798C
+        "konter" -> 0xFF3949AB
+        "apotik" -> 0xFF1B7F56
+        "fashion" -> 0xFF6B5344
+        "skincare_kosmetik" -> 0xFFB0436E
+        "petshop" -> 0xFFAA7314
+        "bengkel_otomotif" -> 0xFF37474F
+        "material_bangunan" -> 0xFF6D583F
+        "atk_fotokopi" -> 0xFF1E5AA8
+        "elektronik_aksesoris" -> 0xFF2B4C7E
+        "jasa_umum" -> 0xFF53409E
+        else -> 0xFF335075
     }
 
     private fun extractBadge(code: String, name: String): String {

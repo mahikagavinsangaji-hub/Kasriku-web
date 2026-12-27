@@ -4,20 +4,32 @@ import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -25,23 +37,32 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import coil.compose.AsyncImage
+import com.example.data.local.BankAccountOption
 import com.example.data.local.LocalPosExtrasStore
+import com.example.data.local.SessionPreferences
+import com.example.data.remote.V2ApiClient
 import java.io.File
 import com.example.domain.model.QUICK_CASH_NOMINALS
 import com.example.domain.model.addQuickCashNominal
@@ -187,10 +208,62 @@ internal fun DirectPaymentSection(
 @Composable
 internal fun ActiveNonCashQrPreviewCard() {
     val context = LocalContext.current
+    val prefs = remember(context) { SessionPreferences(context) }
     var config by remember { mutableStateOf(LocalPosExtrasStore.getPaymentQrConfig(context)) }
+    var showZoomDialog by remember { mutableStateOf(false) }
+
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         config = LocalPosExtrasStore.getPaymentQrConfig(context)
     }
+
+    LaunchedEffect(Unit) {
+        val token = runCatching { prefs.getAuthToken() }.getOrDefault("")
+        if (token.isNotBlank()) {
+            runCatching {
+                V2ApiClient.fetchPaymentMethods(
+                    baseUrl = prefs.getApiBaseUrl(),
+                    authToken = token,
+                    clientKey = prefs.getApiClientKey()
+                )
+            }.onSuccess { methods ->
+                if (methods.isNotEmpty()) {
+                    val current = LocalPosExtrasStore.getPaymentQrConfig(context)
+                    val remoteQris = methods.firstOrNull { it.methodType == "QRIS" }
+                    val remoteBanks = methods
+                        .filter { it.methodType == "BANK_TRANSFER" && it.isActive }
+                        .sortedBy { it.sortOrder }
+                        .map {
+                            BankAccountOption(
+                                id = it.id,
+                                bankName = it.bankName,
+                                accountNumber = it.accountNumber,
+                                accountHolder = it.accountHolder,
+                                instructions = it.instructions,
+                                isActive = it.isActive
+                            )
+                        }
+                    val remoteImageUrl = remoteQris?.qrisImageUrl?.ifBlank { current.qrisImageUrl } ?: current.qrisImageUrl
+                    val merged = current.copy(
+                        qrisEnabled = remoteQris?.isActive ?: current.qrisEnabled,
+                        showQrisOnCheckout = if (!current.showQrisOnCheckoutExplicit && remoteImageUrl.isNotBlank()) {
+                            true
+                        } else {
+                            current.showQrisOnCheckout
+                        },
+                        qrisLabel = remoteQris?.label?.ifBlank { current.qrisLabel } ?: current.qrisLabel,
+                        qrisImageUrl = remoteImageUrl,
+                        qrisFeeType = remoteQris?.feeType ?: current.qrisFeeType,
+                        qrisFeeValue = remoteQris?.feeValue ?: current.qrisFeeValue,
+                        qrisInstructions = remoteQris?.instructions?.ifBlank { current.qrisInstructions } ?: current.qrisInstructions,
+                        bankAccounts = if (remoteBanks.isNotEmpty()) remoteBanks else current.bankAccounts
+                    )
+                    config = merged
+                    LocalPosExtrasStore.savePaymentQrConfig(context, merged)
+                }
+            }
+        }
+    }
+
     var isQrisExpanded by remember(config.showQrisOnCheckout) {
         mutableStateOf(config.showQrisOnCheckout)
     }
@@ -266,26 +339,48 @@ internal fun ActiveNonCashQrPreviewCard() {
                         Surface(
                             color = PureWhite,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, SlateBorder)
+                            border = BorderStroke(1.dp, SlateBorder),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { showZoomDialog = true }
+                                .testTag("checkout_qris_thumbnail_btn")
                         ) {
-                            if (qrisBitmap != null) {
-                                Image(
-                                    bitmap = qrisBitmap.asImageBitmap(),
-                                    contentDescription = "QRIS Aktif Toko",
-                                    contentScale = ContentScale.Fit,
+                            Box(contentAlignment = Alignment.Center) {
+                                if (qrisBitmap != null) {
+                                    Image(
+                                        bitmap = qrisBitmap.asImageBitmap(),
+                                        contentDescription = "QRIS Aktif Toko — ketuk untuk perbesar",
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .size(120.dp)
+                                            .padding(6.dp)
+                                    )
+                                } else {
+                                    AsyncImage(
+                                        model = remoteQrisUrl,
+                                        contentDescription = "QRIS Aktif Toko dari Server — ketuk untuk perbesar",
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .size(120.dp)
+                                            .padding(6.dp)
+                                    )
+                                }
+                                Surface(
+                                    color = Color.Black.copy(alpha = 0.62f),
+                                    shape = RoundedCornerShape(6.dp),
                                     modifier = Modifier
-                                        .size(116.dp)
-                                        .padding(6.dp)
-                                )
-                            } else {
-                                AsyncImage(
-                                    model = remoteQrisUrl,
-                                    contentDescription = "QRIS Aktif Toko dari Server",
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .size(116.dp)
-                                        .padding(6.dp)
-                                )
+                                        .align(Alignment.BottomEnd)
+                                        .padding(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.ZoomIn,
+                                        contentDescription = null,
+                                        tint = PureWhite,
+                                        modifier = Modifier
+                                            .padding(3.dp)
+                                            .size(14.dp)
+                                    )
+                                }
                             }
                         }
                         Column(
@@ -297,6 +392,12 @@ internal fun ActiveNonCashQrPreviewCard() {
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = SlateTextPrimary
+                            )
+                            Text(
+                                text = "Ketuk gambar QRIS untuk memperbesar",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PrimaryBlue,
+                                fontWeight = FontWeight.Medium
                             )
                             if (config.qrisFeeValue > 0L) {
                                 val feeLabel = if (config.qrisFeeType == "PERCENT") {
@@ -340,6 +441,134 @@ internal fun ActiveNonCashQrPreviewCard() {
                         style = MaterialTheme.typography.bodySmall,
                         color = SlateTextPrimary
                     )
+                }
+            }
+        }
+    }
+
+    if (showZoomDialog && (qrisBitmap != null || remoteQrisUrl.isNotBlank())) {
+        val feeLabel = if (config.qrisFeeValue > 0L) {
+            if (config.qrisFeeType == "PERCENT") "${config.qrisFeeValue}%" else Formatters.rupiah(config.qrisFeeValue)
+        } else ""
+        QrisZoomDialog(
+            label = config.qrisLabel,
+            instructions = config.qrisInstructions,
+            feeLabel = feeLabel,
+            qrisBitmap = qrisBitmap,
+            remoteQrisUrl = remoteQrisUrl,
+            onDismiss = { showZoomDialog = false }
+        )
+    }
+}
+
+@Composable
+internal fun QrisZoomDialog(
+    label: String,
+    instructions: String,
+    feeLabel: String = "",
+    qrisBitmap: android.graphics.Bitmap? = null,
+    remoteQrisUrl: String = "",
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            color = PureWhite,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .testTag("checkout_qris_zoom_dialog")
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = label.ifBlank { "QRIS Toko" },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = SlateTextPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.testTag("checkout_qris_zoom_close_icon")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Tutup tampilan besar QRIS",
+                            tint = SlateTextSecondary
+                        )
+                    }
+                }
+
+                Surface(
+                    color = PureWhite,
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, SlateBorder),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                ) {
+                    if (qrisBitmap != null) {
+                        Image(
+                            bitmap = qrisBitmap.asImageBitmap(),
+                            contentDescription = "QRIS Toko Diperbesar",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(12.dp)
+                        )
+                    } else {
+                        AsyncImage(
+                            model = remoteQrisUrl,
+                            contentDescription = "QRIS Toko dari Server Diperbesar",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(12.dp)
+                        )
+                    }
+                }
+
+                if (feeLabel.isNotBlank()) {
+                    Text(
+                        text = "Biaya admin: $feeLabel",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = WarningAmber,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                if (instructions.isNotBlank()) {
+                    Text(
+                        text = instructions,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateTextSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                Button(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("checkout_qris_zoom_close_btn")
+                ) {
+                    Text("Tutup")
                 }
             }
         }

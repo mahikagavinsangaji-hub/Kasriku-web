@@ -43,6 +43,12 @@ class TemplateProductVisualsTest {
                 assertEquals("Template mismatch for ${item.kodeBarcode}", tpl.id, visual.templateId)
                 assertNotEquals(0, visual.categoryDrawable)
                 assertEquals(TemplateProductVisuals.categoryDrawableRes(tpl.id), visual.categoryDrawable)
+                assertNotEquals("Missing product photo for ${item.kodeBarcode} (${item.namaProduk})", 0, visual.productDrawable)
+                assertNotEquals(
+                    "Product ${item.kodeBarcode} (${item.namaProduk}) fell back to category image instead of a dedicated photo",
+                    visual.categoryDrawable,
+                    visual.productDrawable
+                )
             }
         }
         assertEquals(480, totalProducts)
