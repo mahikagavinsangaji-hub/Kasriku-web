@@ -28,10 +28,10 @@ object RollServerConfig {
     const val LOW_ROLL_WARNING_THRESHOLD = 10
 
     const val LOW_ROLL_WARNING_MESSAGE =
-        "sisa stok rol utama kurang dari 10, segera hubungi custemer Service"
+        "Sisa stok rol utama kurang dari 10, segera hubungi Customer Service"
 
     fun formatLowRollWarningMessage(remainingRolls: Int): String =
-        "sisa stok rol utama ${Formatters.number(remainingRolls.coerceAtLeast(0))}, segera hubungi custemer Service"
+        "Sisa stok rol utama ${Formatters.number(remainingRolls.coerceAtLeast(0))}, segera hubungi Customer Service"
 
     const val OTP_ROLL_INFO_MESSAGE =
         "Kelola transaksi lebih cepat, sinkron stok otomatis, & nikmati paket hemat Rol Kasir KU! Pelajari selengkapnya di: https://mahika.mitraweb.it/serverol/"

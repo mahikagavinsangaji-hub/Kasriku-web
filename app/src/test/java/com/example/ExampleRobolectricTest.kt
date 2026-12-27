@@ -3494,7 +3494,7 @@ class ExampleRobolectricTest {
             assertTrue(vm.showLowRollWarningModal.value)
             assertEquals(9, vm.lowRollWarningRemaining.value)
             assertEquals(
-                "sisa stok rol utama 9, segera hubungi custemer Service",
+                "Sisa stok rol utama 9, segera hubungi Customer Service",
                 com.example.domain.model.RollServerConfig.formatLowRollWarningMessage(9)
             )
 
