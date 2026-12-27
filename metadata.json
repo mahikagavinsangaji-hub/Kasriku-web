@@ -1,6 +1,6 @@
 {
-  "name": "Remix Remix Remix Remix Remix Remix Remix Remix Remix Remix Remix Kasir KU",
-  "description": "Kasir Pintar",
+  "name": "Kasir KU",
+  "description": "Aplikasi kasir POS, manajemen stok gudang, QR meja, dan laporan keuangan toko dengan sinkronisasi cloud.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

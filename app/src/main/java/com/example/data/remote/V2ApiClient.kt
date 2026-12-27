@@ -24,7 +24,7 @@ data class AppReleaseInfo(
 ) {
     companion object {
         const val DEFAULT_PLAY_STORE_URL =
-            "https://play.google.com/store/apps/details?id=com.aistudio.kasirku.mreugj"
+            "https://play.google.com/store/apps/details?id=com.aistudio.kasirku.bqcbqk"
     }
 }
 

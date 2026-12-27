@@ -128,6 +128,8 @@ class CustomerDisplayLanServer {
                 append("Content-Type: $contentType\r\n")
                 append("Content-Length: ${bodyBytes.size}\r\n")
                 append("Cache-Control: no-store, no-cache, must-revalidate\r\n")
+                append("X-Content-Type-Options: nosniff\r\n")
+                append("X-Frame-Options: DENY\r\n")
                 append("Connection: close\r\n\r\n")
             }.toByteArray(StandardCharsets.UTF_8)
 
@@ -168,13 +170,14 @@ class CustomerDisplayLanServer {
         fun loadQrisDataUri(config: StorePaymentQrConfig): String {
             if (!config.qrisEnabled || config.qrisImagePath.isBlank()) return ""
             return runCatching {
-                val file = File(config.qrisImagePath)
-                if (!file.exists() || file.length() <= 0L || file.length() > 3_500_000L) return ""
+                val file = File(config.qrisImagePath).canonicalFile
+                if (!file.exists() || !file.isFile || file.length() <= 0L || file.length() > 3_500_000L) return ""
                 val ext = file.extension.lowercase()
                 val mime = when (ext) {
                     "jpg", "jpeg" -> "image/jpeg"
                     "webp" -> "image/webp"
-                    else -> "image/png"
+                    "png" -> "image/png"
+                    else -> return ""
                 }
                 val b64 = Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
                 "data:$mime;base64,$b64"
