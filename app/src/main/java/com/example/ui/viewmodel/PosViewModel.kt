@@ -552,6 +552,7 @@ class PosViewModel(
                     description = "${Formatters.number(calc.allocations.size)} pemesan (${calc.paymentMode.label}) • Total ${Formatters.rupiah(trx.totalHarga)}"
                 )
                 onSuccess(trx)
+                rollViewModel.showLowRollWarningAfterTransaction()
             }.onFailure {
                 coordinator.emitMessage("Gagal menyimpan transaksi: ${PrivateApiClient.extractReadableError(it)}")
             }
@@ -635,6 +636,7 @@ class PosViewModel(
                     description = "${Formatters.number(cleanSplits.size)} orang • Total ${Formatters.rupiah(trx.totalHarga)}"
                 )
                 onSuccess(trx)
+                rollViewModel.showLowRollWarningAfterTransaction()
             }.onFailure {
                 coordinator.emitMessage("Gagal menyimpan transaksi: ${PrivateApiClient.extractReadableError(it)}")
             }
@@ -951,6 +953,9 @@ class PosViewModel(
                     description = "ID ${trx.idTransaksi.takeLast(6)} • Total ${Formatters.rupiah(trx.totalHarga)}$ptsNote"
                 )
                 onSuccess(trx)
+                if (status == "Selesai") {
+                    rollViewModel.showLowRollWarningAfterTransaction()
+                }
             }.onFailure {
                 coordinator.emitMessage("Gagal menyimpan transaksi: ${PrivateApiClient.extractReadableError(it)}")
             }
@@ -1078,6 +1083,7 @@ class PosViewModel(
                 coordinator.logActivity("Pesanan", "Pelunasan Pesanan", "${order.idTransaksi.takeLast(6)} • ${settled.metodeBayar} ${Formatters.rupiah(total)}")
                 coordinator.emitMessage("Pesanan ${order.idTransaksi} lunas!")
                 onSuccess(settled)
+                rollViewModel.showLowRollWarningAfterTransaction()
             }.onFailure {
                 coordinator.emitMessage("Gagal melunasi pesanan: ${PrivateApiClient.extractReadableError(it)}")
             }

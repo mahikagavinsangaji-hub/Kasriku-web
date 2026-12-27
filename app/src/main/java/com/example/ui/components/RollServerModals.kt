@@ -660,20 +660,6 @@ fun LowRollWarningDialog(
                     }
                 }
 
-                Text(
-                    text = if (remainingRolls <= 0) {
-                        "Stok Rol Utama Habis"
-                    } else if (remainingRolls == 10) {
-                        "Rol Utama Tinggal 10"
-                    } else {
-                        "Rol Utama Tinggal ${Formatters.number(remainingRolls)}"
-                    },
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = SlateTextPrimary,
-                    textAlign = TextAlign.Center
-                )
-
                 Surface(
                     color = WarningAmberContainer.copy(alpha = 0.7f),
                     border = BorderStroke(1.dp, WarningAmber.copy(alpha = 0.45f)),
@@ -681,15 +667,14 @@ fun LowRollWarningDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = if (remainingRolls <= 0) {
-                            "Stok rol utama Anda sudah habis. Segera hubungi Customer Service untuk isi ulang agar transaksi berjalan lancar."
-                        } else {
-                            "Sisa stok rol utama tinggal ${Formatters.number(remainingRolls)} (<= 10). Segera hubungi Customer Service untuk melakukan isi ulang sebelum transaksi terganggu."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = RollServerConfig.formatLowRollWarningMessage(remainingRolls),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
                         color = OnWarningAmberContainer,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(12.dp)
+                        modifier = Modifier
+                            .padding(14.dp)
+                            .testTag("low_roll_warning_message")
                     )
                 }
 

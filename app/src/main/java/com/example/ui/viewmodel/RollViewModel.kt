@@ -221,16 +221,25 @@ class RollViewModel(
             ?: state.storeCode?.takeIf { it.isNotBlank() }
             ?: state.token.orEmpty()
 
-        if (mainRollRemaining > RollServerConfig.LOW_ROLL_WARNING_THRESHOLD) {
+        if (mainRollRemaining >= RollServerConfig.LOW_ROLL_WARNING_THRESHOLD) {
             lastLowRollSessionStoreKey = null
             _showLowRollWarningModal.value = false
             return
         }
-        val crossedThreshold = prev != null && prev > RollServerConfig.LOW_ROLL_WARNING_THRESHOLD
+        val crossedThreshold = prev != null && prev >= RollServerConfig.LOW_ROLL_WARNING_THRESHOLD
         val droppedLower = prev != null && mainRollRemaining < prev
         val firstNoticeForSession = lastLowRollSessionStoreKey != storeKey
-        if (crossedThreshold || firstNoticeForSession || (droppedLower && mainRollRemaining <= 5)) {
+        if (crossedThreshold || firstNoticeForSession || droppedLower) {
             lastLowRollSessionStoreKey = storeKey
+            _lowRollWarningRemaining.value = mainRollRemaining
+            _showLowRollWarningModal.value = true
+        }
+    }
+
+    internal fun showLowRollWarningAfterTransaction(state: RollServerState = rollClient.state.value) {
+        if (!state.isLoggedIn() || state.isUnlimitedValid()) return
+        val mainRollRemaining = state.rollBalance.coerceAtLeast(0)
+        if (mainRollRemaining < RollServerConfig.LOW_ROLL_WARNING_THRESHOLD) {
             _lowRollWarningRemaining.value = mainRollRemaining
             _showLowRollWarningModal.value = true
         }

@@ -3482,14 +3482,43 @@ class ExampleRobolectricTest {
                     rollBalance = 10
                 )
             )
+            assertFalse(vm.showLowRollWarningModal.value)
+
+            vm.evaluateLowRollWarning(
+                com.example.domain.model.RollServerState(
+                    token = "tok-1",
+                    storeId = "S-100",
+                    rollBalance = 9
+                )
+            )
             assertTrue(vm.showLowRollWarningModal.value)
-            assertEquals(10, vm.lowRollWarningRemaining.value)
+            assertEquals(9, vm.lowRollWarningRemaining.value)
             assertEquals(
-                "Rol Anda akan habis. Silakan hubungi tim Layanan Pelanggan (Customer Service) kami untuk bantuan lebih lanjut.",
-                com.example.domain.model.RollServerConfig.LOW_ROLL_WARNING_MESSAGE
+                "sisa stok rol utama 9, segera hubungi custemer Service",
+                com.example.domain.model.RollServerConfig.formatLowRollWarningMessage(9)
             )
 
             vm.dismissLowRollWarningModal()
+            assertFalse(vm.showLowRollWarningModal.value)
+
+            vm.rollViewModel.showLowRollWarningAfterTransaction(
+                com.example.domain.model.RollServerState(
+                    token = "tok-1",
+                    storeId = "S-100",
+                    rollBalance = 9
+                )
+            )
+            assertTrue(vm.showLowRollWarningModal.value)
+            assertEquals(9, vm.lowRollWarningRemaining.value)
+
+            vm.dismissLowRollWarningModal()
+            vm.rollViewModel.showLowRollWarningAfterTransaction(
+                com.example.domain.model.RollServerState(
+                    token = "tok-1",
+                    storeId = "S-100",
+                    rollBalance = 10
+                )
+            )
             assertFalse(vm.showLowRollWarningModal.value)
         } finally {
             androidx.lifecycle.ViewModelStore().let { }

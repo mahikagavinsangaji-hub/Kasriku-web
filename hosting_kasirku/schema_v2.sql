@@ -251,7 +251,7 @@ CREATE TABLE IF NOT EXISTS app_releases (
     latest_version_name        VARCHAR(32)  NOT NULL DEFAULT '1.0',
     update_priority            INT          NOT NULL DEFAULT 0, -- 0..5 Play In-App Update
     changelog_md               TEXT         NOT NULL,
-    play_store_url             VARCHAR(255) NOT NULL DEFAULT 'https://play.google.com/store/apps/details?id=com.aistudio.kasirku.bqcbqk',
+    play_store_url             VARCHAR(255) NOT NULL DEFAULT 'https://play.google.com/store/apps/details?id=com.aistudio.kasirku.mreugj',
     is_active                  TINYINT(1)   NOT NULL DEFAULT 1,
     updated_at_ms              BIGINT       NOT NULL DEFAULT 0,
     PRIMARY KEY (id),

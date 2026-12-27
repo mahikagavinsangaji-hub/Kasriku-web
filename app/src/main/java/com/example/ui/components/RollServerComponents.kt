@@ -265,7 +265,7 @@ fun TopBarRollBalanceChip(
     val remaining = rollState.getEffectiveRemainingRolls()
     val outboxCount = rollState.outbox.size
     val mainRollForWarning = rollState.rollBalance.coerceAtLeast(0)
-    val isLowRoll = isLoggedIn && !isUnlimited && mainRollForWarning <= RollServerConfig.LOW_ROLL_WARNING_THRESHOLD
+    val isLowRoll = isLoggedIn && !isUnlimited && mainRollForWarning < RollServerConfig.LOW_ROLL_WARNING_THRESHOLD
 
     val chipTextColor = when {
         isExpiredOrDeleted -> DangerRed
@@ -653,7 +653,7 @@ fun TopBarRollBalanceChip(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = RollServerConfig.LOW_ROLL_WARNING_MESSAGE,
+                                    text = RollServerConfig.formatLowRollWarningMessage(mainRolls),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = OnWarningAmberContainer

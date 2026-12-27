@@ -650,7 +650,7 @@ function kasirku_v2_dispatch_routes(PDO $pdo, array $config, string $method, str
             'latest_version_name' => (string)($row['latest_version_name'] ?? '1.0'),
             'update_priority' => max(0, min(5, (int)($row['update_priority'] ?? 0))),
             'changelog_md' => (string)($row['changelog_md'] ?? ''),
-            'play_store_url' => (string)($row['play_store_url'] ?? 'https://play.google.com/store/apps/details?id=com.aistudio.kasirku.bqcbqk'),
+            'play_store_url' => (string)($row['play_store_url'] ?? 'https://play.google.com/store/apps/details?id=com.aistudio.kasirku.mreugj'),
             'distribution_mode' => 'PLAY_STORE_ONLY',
         ]);
     }

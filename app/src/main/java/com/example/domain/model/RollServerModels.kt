@@ -1,5 +1,6 @@
 package com.example.domain.model
 
+import com.example.util.Formatters
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
@@ -27,7 +28,10 @@ object RollServerConfig {
     const val LOW_ROLL_WARNING_THRESHOLD = 10
 
     const val LOW_ROLL_WARNING_MESSAGE =
-        "Rol Anda akan habis. Silakan hubungi tim Layanan Pelanggan (Customer Service) kami untuk bantuan lebih lanjut."
+        "sisa stok rol utama kurang dari 10, segera hubungi custemer Service"
+
+    fun formatLowRollWarningMessage(remainingRolls: Int): String =
+        "sisa stok rol utama ${Formatters.number(remainingRolls.coerceAtLeast(0))}, segera hubungi custemer Service"
 
     const val OTP_ROLL_INFO_MESSAGE =
         "Kelola transaksi lebih cepat, sinkron stok otomatis, & nikmati paket hemat Rol Kasir KU! Pelajari selengkapnya di: https://mahika.mitraweb.it/serverol/"
