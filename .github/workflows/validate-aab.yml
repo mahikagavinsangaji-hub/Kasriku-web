@@ -19,10 +19,18 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Accept Android SDK Licenses
+      - name: Siapkan Android SDK & Lisensi (android-36.1)
         run: |
-          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          if [ -z "$SDK_DIR" ] || [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager 2>/dev/null || true)"
+          fi
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
+          else
+            echo "::warning::sdkmanager tidak ditemukan di $SDK_DIR"
           fi
 
       - name: Setup Gradle
@@ -44,7 +52,8 @@ jobs:
           import os
           from pathlib import Path
 
-          lines = Path('.env.example').read_text(encoding='utf-8').splitlines()
+          env_example = Path('.env.example')
+          lines = env_example.read_text(encoding='utf-8').splitlines() if env_example.exists() else []
           updates = {}
           api_base = os.environ.get('SECRET_API_BASE_URL', '').strip()
           vite_base = os.environ.get('SECRET_VITE_API_BASE_URL', '').strip()
@@ -88,8 +97,19 @@ jobs:
         run: |
           KEYSTORE_FILE="${{ github.workspace }}/my-upload-key.jks"
           RESOLVED_KEYSTORE_B64="${KEYSTORE_BASE64:-$ANDROID_KEYSTORE_BASE64}"
-          if [ -n "$RESOLVED_KEYSTORE_B64" ] && [ -n "$SECRET_STORE_PASSWORD" ] && [ -n "$SECRET_KEY_PASSWORD" ]; then
-            printf '%s' "$RESOLVED_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KEYSTORE_FILE"
+          if [ -n "$RESOLVED_KEYSTORE_B64" ] || [ -n "$SECRET_STORE_PASSWORD" ] || [ -n "$SECRET_KEY_PASSWORD" ]; then
+            if [ -z "$RESOLVED_KEYSTORE_B64" ] || [ -z "$SECRET_STORE_PASSWORD" ] || [ -z "$SECRET_KEY_PASSWORD" ]; then
+              echo "::error::Secret signing tidak lengkap. Pastikan KEYSTORE_BASE64 (atau ANDROID_KEYSTORE_BASE64), STORE_PASSWORD, dan KEY_PASSWORD semuanya terisi."
+              exit 1
+            fi
+            if ! printf '%s' "$RESOLVED_KEYSTORE_B64" | tr -d '\r\n\t "' | base64 -d > "$KEYSTORE_FILE" || [ ! -s "$KEYSTORE_FILE" ]; then
+              echo "::error::Gagal mendekode KEYSTORE_BASE64. Pastikan isi secret adalah hasil Base64 utuh dari file .jks tanpa teks tambahan."
+              exit 1
+            fi
+            if ! keytool -list -keystore "$KEYSTORE_FILE" -storepass "$SECRET_STORE_PASSWORD" -alias upload > /dev/null 2>&1; then
+              echo "::error::Keystore validasi gagal. Cek ulang STORE_PASSWORD dan pastikan keystore memiliki alias 'upload'."
+              exit 1
+            fi
             echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$SECRET_STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
@@ -115,5 +135,8 @@ jobs:
 
       - name: Validasi AAB dengan Bundletool
         run: |
-          bundletool validate --bundle=app/build/outputs/bundle/release/app-release.aab
-          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | head -n 15
+          AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
+          test -f "$AAB_PATH"
+          bundletool validate --bundle="$AAB_PATH"
+          bundletool dump manifest --bundle="$AAB_PATH" | head -n 20
+          jarsigner -verify "$AAB_PATH" | head -n 15
