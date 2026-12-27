@@ -38,7 +38,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import coil.compose.AsyncImage
 import com.example.data.local.LocalPosExtrasStore
+import java.io.File
 import com.example.domain.model.QUICK_CASH_NOMINALS
 import com.example.domain.model.addQuickCashNominal
 import com.example.ui.components.IndonesianNumberVisualTransformation
@@ -183,14 +187,23 @@ internal fun DirectPaymentSection(
 @Composable
 internal fun ActiveNonCashQrPreviewCard() {
     val context = LocalContext.current
-    val config = remember(context) { LocalPosExtrasStore.getPaymentQrConfig(context) }
+    var config by remember { mutableStateOf(LocalPosExtrasStore.getPaymentQrConfig(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        config = LocalPosExtrasStore.getPaymentQrConfig(context)
+    }
     var isQrisExpanded by remember(config.showQrisOnCheckout) {
         mutableStateOf(config.showQrisOnCheckout)
     }
-    val qrisBitmap = remember(config.qrisImagePath) {
-        if (config.qrisEnabled && config.qrisImagePath.isNotBlank()) {
-            runCatching { BitmapFactory.decodeFile(config.qrisImagePath) }.getOrNull()
+    val qrisBitmap = remember(config.qrisEnabled, config.qrisImagePath) {
+        val path = config.qrisImagePath
+        if (config.qrisEnabled && path.isNotBlank() && File(path).isFile) {
+            runCatching { BitmapFactory.decodeFile(path) }.getOrNull()
         } else null
+    }
+    val remoteQrisUrl = if (config.qrisEnabled && config.qrisImageUrl.startsWith("https://", ignoreCase = true)) {
+        config.qrisImageUrl
+    } else {
+        ""
     }
     val activeBanks = remember(config.bankAccounts) {
         config.bankAccounts.filter { it.isActive }
@@ -244,7 +257,7 @@ internal fun ActiveNonCashQrPreviewCard() {
             }
 
             AnimatedVisibility(visible = config.qrisEnabled && isQrisExpanded) {
-                if (qrisBitmap != null) {
+                if (qrisBitmap != null || remoteQrisUrl.isNotBlank()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -255,14 +268,25 @@ internal fun ActiveNonCashQrPreviewCard() {
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, SlateBorder)
                         ) {
-                            Image(
-                                bitmap = qrisBitmap.asImageBitmap(),
-                                contentDescription = "QRIS Aktif Toko",
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .size(116.dp)
-                                    .padding(6.dp)
-                            )
+                            if (qrisBitmap != null) {
+                                Image(
+                                    bitmap = qrisBitmap.asImageBitmap(),
+                                    contentDescription = "QRIS Aktif Toko",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .size(116.dp)
+                                        .padding(6.dp)
+                                )
+                            } else {
+                                AsyncImage(
+                                    model = remoteQrisUrl,
+                                    contentDescription = "QRIS Aktif Toko dari Server",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .size(116.dp)
+                                        .padding(6.dp)
+                                )
+                            }
                         }
                         Column(
                             modifier = Modifier.weight(1f),

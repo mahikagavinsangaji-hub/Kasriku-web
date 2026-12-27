@@ -20,7 +20,9 @@ data class QueueOrderLineItem(
     indices = [
         Index(value = ["queueDate", "queueSeq"]),
         Index(value = ["orderStatus"]),
-        Index(value = ["updatedAtMs"])
+        Index(value = ["updatedAtMs"]),
+        Index(value = ["courierName"]),
+        Index(value = ["queueDate", "orderStatus"])
     ]
 )
 data class QueueOrderEntity(

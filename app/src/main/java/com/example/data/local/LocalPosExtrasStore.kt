@@ -17,7 +17,8 @@ data class BankAccountOption(
 
 data class StorePaymentQrConfig(
     val qrisEnabled: Boolean = true,
-    val showQrisOnCheckout: Boolean = false, // Default disembunyikan di Checkout Non-Tunai
+    val showQrisOnCheckout: Boolean = true,
+    val showQrisOnCheckoutExplicit: Boolean = false,
     val qrisLabel: String = "QRIS Toko",
     val qrisImagePath: String = "",
     val qrisImageUrl: String = "",
@@ -191,12 +192,24 @@ object LocalPosExtrasStore {
                     )
                 }
             }
+            val imagePath = o.optString("qris_image_path", "")
+            val imageUrl = o.optString("qris_image_url", "")
+            val hasExplicitVisibility = o.optBoolean("show_qris_on_checkout_explicit", false)
+            val hasUploadedImage = imagePath.isNotBlank() || imageUrl.isNotBlank()
+            val resolvedShowQrisOnCheckout = if (hasExplicitVisibility) {
+                o.optBoolean("show_qris_on_checkout", true)
+            } else if (hasUploadedImage) {
+                true
+            } else {
+                o.optBoolean("show_qris_on_checkout", true)
+            }
             StorePaymentQrConfig(
                 qrisEnabled = o.optBoolean("qris_enabled", true),
-                showQrisOnCheckout = o.optBoolean("show_qris_on_checkout", false),
+                showQrisOnCheckout = resolvedShowQrisOnCheckout,
+                showQrisOnCheckoutExplicit = hasExplicitVisibility,
                 qrisLabel = o.optString("qris_label", "QRIS Toko").ifBlank { "QRIS Toko" },
-                qrisImagePath = o.optString("qris_image_path", ""),
-                qrisImageUrl = o.optString("qris_image_url", ""),
+                qrisImagePath = imagePath,
+                qrisImageUrl = imageUrl,
                 qrisFeeType = o.optString("qris_fee_type", "NOMINAL").ifBlank { "NOMINAL" },
                 qrisFeeValue = o.optLong("qris_fee_value", 0L),
                 qrisInstructions = o.optString(
@@ -225,6 +238,7 @@ object LocalPosExtrasStore {
         val root = JSONObject().apply {
             put("qris_enabled", config.qrisEnabled)
             put("show_qris_on_checkout", config.showQrisOnCheckout)
+            put("show_qris_on_checkout_explicit", config.showQrisOnCheckoutExplicit)
             put("qris_label", config.qrisLabel)
             put("qris_image_path", config.qrisImagePath)
             put("qris_image_url", config.qrisImageUrl)

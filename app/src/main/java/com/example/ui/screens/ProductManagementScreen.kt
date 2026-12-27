@@ -99,6 +99,8 @@ import com.example.data.local.LocalPosExtrasStore
 import com.example.data.local.ProductVariantGroup
 import com.example.domain.model.BusinessCategoryTemplate
 import com.example.domain.model.BusinessTemplates
+import com.example.ui.components.TemplateCategoryThumbnail
+import com.example.ui.components.templateImageUri
 import com.example.domain.model.Product
 import com.example.domain.model.ProductExpiryState
 import com.example.domain.model.ScannerMode
@@ -839,10 +841,15 @@ fun ProductManagementScreen(
                                     .testTag("template_cat_${tpl.id}")
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(12.dp),
+                                    modifier = Modifier.padding(10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
+                                    TemplateCategoryThumbnail(
+                                        templateId = tpl.id,
+                                        contentDescription = "Gambar kategori ${tpl.title}",
+                                        modifier = Modifier.size(56.dp)
+                                    )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             tpl.title,
@@ -895,7 +902,7 @@ fun ProductManagementScreen(
                         hargaJual = it.hargaJual,
                         stok = it.stok,
                         satuan = it.satuan,
-                        fotoUrl = ""
+                        fotoUrl = templateImageUri(it.kodeBarcode)
                     )
                 }
                 viewModel.saveProductsBatch(newProducts) {
@@ -964,6 +971,13 @@ private fun TemplateProductSelectionDialog(
                                     selectedCodes = if (it) selectedCodes + item.kodeBarcode
                                     else selectedCodes - item.kodeBarcode
                                 }
+                            )
+                            ProductThumbnail(
+                                fotoUrl = templateImageUri(item.kodeBarcode),
+                                name = item.namaProduk,
+                                modifier = Modifier
+                                    .padding(end = 10.dp)
+                                    .size(46.dp)
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(item.namaProduk, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

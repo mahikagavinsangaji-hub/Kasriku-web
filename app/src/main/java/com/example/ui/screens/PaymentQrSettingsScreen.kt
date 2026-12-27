@@ -149,10 +149,17 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
                             isActive = it.isActive
                         )
                     }
+                val remoteImageUrl = remoteQris?.qrisImageUrl?.ifBlank { config.qrisImageUrl } ?: config.qrisImageUrl
+                val autoShowOnRemote = if (!config.showQrisOnCheckoutExplicit && remoteImageUrl.isNotBlank()) {
+                    true
+                } else {
+                    config.showQrisOnCheckout
+                }
                 val merged = config.copy(
                     qrisEnabled = remoteQris?.isActive ?: config.qrisEnabled,
+                    showQrisOnCheckout = autoShowOnRemote,
                     qrisLabel = remoteQris?.label?.ifBlank { config.qrisLabel } ?: config.qrisLabel,
-                    qrisImageUrl = remoteQris?.qrisImageUrl?.ifBlank { config.qrisImageUrl } ?: config.qrisImageUrl,
+                    qrisImageUrl = remoteImageUrl,
                     qrisFeeType = remoteQris?.feeType ?: config.qrisFeeType,
                     qrisFeeValue = remoteQris?.feeValue ?: config.qrisFeeValue,
                     qrisInstructions = remoteQris?.instructions?.ifBlank { config.qrisInstructions } ?: config.qrisInstructions,
@@ -263,7 +270,13 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
                     val compressed = ProofImageCompressor.compressFromUri(context, uri)
                     val ext = if (compressed.mimeType == "image/webp") "webp" else "jpg"
                     val savedPath = LocalPosExtrasStore.saveActiveQrisBytes(context, compressed.bytes, ext)
-                    var updated = config.copy(qrisImagePath = savedPath, qrisImageUrl = "", qrisEnabled = true)
+                    var updated = config.copy(
+                        qrisImagePath = savedPath,
+                        qrisImageUrl = "",
+                        qrisEnabled = true,
+                        showQrisOnCheckout = true,
+                        showQrisOnCheckoutExplicit = false
+                    )
                     config = updated
                     LocalPosExtrasStore.savePaymentQrConfig(context, updated)
                     val token = prefs.getAuthToken()
@@ -403,7 +416,7 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
                             color = SlateTextPrimary
                         )
                         Text(
-                            text = "Default disembunyikan. Kasir tetap bisa menekan tombol Tampilkan QRIS bila diperlukan.",
+                            text = "Default ditampilkan bila QRIS sudah diunggah. Matikan jika ingin disembunyikan di Checkout.",
                             style = MaterialTheme.typography.labelSmall,
                             color = SlateTextMuted
                         )
@@ -411,7 +424,10 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
                     Switch(
                         checked = config.showQrisOnCheckout,
                         onCheckedChange = { show ->
-                            val updated = config.copy(showQrisOnCheckout = show)
+                            val updated = config.copy(
+                                showQrisOnCheckout = show,
+                                showQrisOnCheckoutExplicit = true
+                            )
                             config = updated
                             LocalPosExtrasStore.savePaymentQrConfig(context, updated)
                         },
@@ -470,6 +486,7 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val hasAnyQrisImage = qrisBitmap != null || config.qrisImageUrl.startsWith("https://", ignoreCase = true)
                     Button(
                         onClick = {
                             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -482,9 +499,9 @@ fun PaymentQrSettingsScreen(viewModel: KasirViewModel) {
                     ) {
                         Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (qrisBitmap != null) "Ganti Gambar QRIS" else "Upload Gambar QRIS", maxLines = 1)
+                        Text(if (hasAnyQrisImage) "Ganti Gambar QRIS" else "Upload Gambar QRIS", maxLines = 1)
                     }
-                    if (qrisBitmap != null) {
+                    if (hasAnyQrisImage) {
                         OutlinedButton(
                             onClick = {
                                 LocalPosExtrasStore.clearActiveQrisFile(context)

@@ -246,6 +246,14 @@ fun ProductThumbnail(
     val shape = RoundedCornerShape(12.dp)
     val cleanUrl = fotoUrl.trim()
     if (cleanUrl.isNotBlank()) {
+        if (isTemplateImageUri(cleanUrl)) {
+            TemplateProductArtwork(
+                codeOrUri = cleanUrl,
+                fallbackName = name,
+                modifier = modifier
+            )
+            return
+        }
         val dataUriBitmap = remember(cleanUrl) { decodeImageDataUriBitmap(cleanUrl) }
         if (dataUriBitmap != null) {
             Image(

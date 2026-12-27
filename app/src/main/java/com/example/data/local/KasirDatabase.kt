@@ -32,7 +32,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NotificationEventEntity::class,
         ReservationEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 abstract class KasirDatabase : RoomDatabase() {
@@ -669,6 +669,21 @@ abstract class KasirDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                ensureTableColumns(
+                    db,
+                    "queue_orders",
+                    listOf(
+                        "courierName" to "TEXT NOT NULL DEFAULT ''",
+                        "shippingFee" to "INTEGER NOT NULL DEFAULT 0"
+                    )
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_queue_orders_courierName` ON `queue_orders` (`courierName`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_queue_orders_queueDate_orderStatus` ON `queue_orders` (`queueDate`, `orderStatus`)")
+            }
+        }
+
         fun getInstance(context: Context): KasirDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -687,7 +702,8 @@ abstract class KasirDatabase : RoomDatabase() {
                     MIGRATION_9_10,
                     MIGRATION_10_11,
                     MIGRATION_11_12,
-                    MIGRATION_12_13
+                    MIGRATION_12_13,
+                    MIGRATION_13_14
                 ).build().also { INSTANCE = it }
             }
         }
