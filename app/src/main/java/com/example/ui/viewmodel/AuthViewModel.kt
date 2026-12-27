@@ -439,7 +439,7 @@ class AuthViewModel(
 
             if (networkMonitor.isCurrentlyOnline()) {
                 coordinator._isBusy.value = true
-                coordinator._busyMessage.value = "Memverifikasi akun di server hosting..."
+                coordinator._busyMessage.value = "Memverifikasi akun"
                 val serverRes = repository.loginOnServer(cleanUser, password)
                 coordinator._isBusy.value = false
                 serverRes.onSuccess { authRes ->
